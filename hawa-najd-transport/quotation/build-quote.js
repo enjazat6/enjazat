@@ -117,10 +117,10 @@ const sign = table([5600, W - 5600], [new TableRow({ children: [
     P([{ t: 'مؤسسة هوى نجد للنقليات', b: true, c: NAVY }], { after: 40 }),
     P(['المدير العام / فيصل مطلق ابوثنين السبيعي'], { after: 160 }),
     P([{ t: 'التوقيع:', c: MUTED, s: 9.5 }], { after: 0 }),
-    P([''], { after: 450 }),
+    P([''], { after: 250 }),
   ], 5600, { borders: noBorders, v: VerticalAlign.TOP }),
   cell([
-    P([{ t: 'الختم', c: MUTED, s: 9.5 }], { align: AlignmentType.CENTER, after: 750 }),
+    P([{ t: 'الختم', c: MUTED, s: 9.5 }], { align: AlignmentType.CENTER, after: 650 }),
   ], W - 5600, { borders: noBorders, v: VerticalAlign.TOP }),
 ] })], { borders: noBorders });
 
@@ -137,7 +137,7 @@ const doc = new Document({
       style: { run: { color: CYAN, bold: true }, paragraph: { indent: { start: 360, hanging: 300 } } } }] },
   ] },
   sections: [{
-    properties: { page: { margin: { top: 2000, bottom: 1250, left: 1000, right: 1000, header: 500, footer: 400 } } },
+    properties: { page: { margin: { top: 1950, bottom: 1200, left: 1000, right: 1000, header: 500, footer: 400 } } },
     headers: { default: header }, footers: { default: footer },
     children: [
       meta,
@@ -168,7 +168,8 @@ const doc = new Document({
       num(['شروط الدفع: ', ph('[50% عند التعميد و50% بعد التسليم]'), '.']),
       num('يسري هذا العرض 15 يوماً من تاريخه، ويبدأ التنفيذ بعد استلام أمر التعميد أو توقيع العقد.'),
 
-            P(['نأمل أن يحظى عرضنا بقبولكم، ', { t: 'وتفضلوا بقبول فائق الاحترام والتقدير،،،', b: true }], { before: 140, after: 100 }),
+            P(['نأمل أن يحظى عرضنا بقبولكم، ولأي استفسار يسعدنا تواصلكم على الجوال وواتساب: ', { t: '0550994799 - 0537262620', b: true, c: CYAN }], { before: 140, after: 40 }),
+      P([{ t: 'وتفضلوا بقبول فائق الاحترام والتقدير،،،', b: true }], { after: 100 }),
       sign,
       new Paragraph({ spacing: { before: 0, after: 0, line: 20, lineRule: 'exact' }, children: [new TextRun({ text: '', size: 2 })] }),
     ],
