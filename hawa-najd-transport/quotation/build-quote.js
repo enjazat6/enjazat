@@ -6,7 +6,11 @@ const {
 
 const NAVY = '0E2A47', CYAN = '0E7490', ICE = 'E6F4F8', MUTED = '5B7189', LINE = 'D5E0E9', INK = '12283F';
 const FONT = 'Noto Naskh Arabic';
-const W = 9906; // A4 content width in DXA with 1000 margins
+const W = 9906;
+
+// Route: node quote.js out.docx [مدينة التحميل] [مدينة التنزيل] — omitted cities stay as yellow placeholders
+const FROM = process.argv[3], TO = process.argv[4];
+const ROUTE = FROM && TO ? `من ${FROM} إلى ${TO}` : 'من [مدينة التحميل] إلى [مدينة التنزيل]'; // A4 content width in DXA with 1000 margins
 
 // Text pieces: strings, or {t, ph:true} for placeholders, or {t, b, c, s}
 function runs(parts, base = {}) {
@@ -25,6 +29,7 @@ function runs(parts, base = {}) {
   });
 }
 const ph = t => ({ t, ph: true });
+const city = (name, holder, b, c) => (name ? { t: name, b, c } : { t: holder, ph: true, b, c });
 function P(parts, o = {}) {
   return new Paragraph({
     bidirectional: true, alignment: o.align || AlignmentType.START,
@@ -97,9 +102,9 @@ const priceRows = [
   new TableRow({ children: [
     td('1', cw[0]),
     cell([
-      P([{ t: 'نقل ', b: true }, ph('[نوع الحمولة]'), { t: ' من نيوم إلى حائل', b: true }], { after: 40, s: 10, line: 280 }),
-      P([{ t: 'التحميل: ', c: MUTED }, ph('[موقع التحميل في نيوم]')], { after: 20, s: 9, line: 260 }),
-      P([{ t: 'التفريغ: ', c: MUTED }, ph('[موقع التفريغ في حائل]')], { after: 0, s: 9, line: 260 }),
+      P([{ t: 'نقل ', b: true }, ph('[نوع الحمولة]'), { t: ' من ', b: true }, city(FROM, '[مدينة التحميل]', true), { t: ' إلى ', b: true }, city(TO, '[مدينة التنزيل]', true)], { after: 40, s: 10, line: 280 }),
+      P([{ t: 'التحميل: ', c: MUTED }, ph(FROM ? `[موقع التحميل في ${FROM}]` : '[موقع التحميل]')], { after: 20, s: 9, line: 260 }),
+      P([{ t: 'التنزيل: ', c: MUTED }, ph(TO ? `[موقع التنزيل في ${TO}]` : '[موقع التنزيل]')], { after: 0, s: 9, line: 260 }),
     ], cw[1]),
     td([ph('[تريلا سطحة / لوبد]')], cw[2]), td([ph('[ ]')], cw[3]), td([ph('[ ]')], cw[4]), td([ph('[ ]')], cw[5]),
   ] }),
@@ -127,7 +132,7 @@ const bullet = (parts) => P(parts, { numbering: { reference: 'bul', level: 0 }, 
 const num = (parts) => P(parts, { numbering: { reference: 'num', level: 0 }, after: 50 });
 
 const doc = new Document({
-  creator: 'مؤسسة هوى نجد للنقليات', title: 'عرض سعر - نقل من نيوم إلى حائل',
+  creator: 'مؤسسة هوى نجد للنقليات', title: `عرض سعر - نقل ${ROUTE}`,
   styles: { default: { document: { run: { font: { ascii: FONT, hAnsi: FONT, cs: FONT, eastAsia: FONT }, size: 21, sizeComplexScript: 21, rightToLeft: true } } } },
   numbering: { config: [
     { reference: 'bul', levels: [{ level: 0, format: LevelFormat.BULLET, text: '■', alignment: AlignmentType.START,
@@ -146,8 +151,8 @@ const doc = new Document({
       P('السلام عليكم ورحمة الله وبركاته، وبعد،', { after: 120 }),
       new Paragraph({ bidirectional: true, spacing: { after: 140 },
         border: { right: { style: BorderStyle.SINGLE, size: 24, color: CYAN, space: 6 } },
-        children: runs([{ t: 'الموضوع: ', b: true, c: NAVY }, { t: 'عرض سعر لنقل حمولات من نيوم إلى حائل', b: true, c: CYAN }], { s: 11 }) }),
-      P(['إشارةً إلى طلبكم نقل ', ph('[نوع الحمولة]'), ' من ', ph('[موقع التحميل]'), ' في نيوم إلى ', ph('[موقع التنزيل]'), ' في حائل، يسرّنا أن نقدم لكم عرض سعرنا الموضح أدناه:'],
+        children: runs([{ t: 'الموضوع: ', b: true, c: NAVY }, { t: 'عرض سعر لنقل حمولات من ', b: true, c: CYAN }, city(FROM, '[مدينة التحميل]', true, CYAN), { t: ' إلى ', b: true, c: CYAN }, city(TO, '[مدينة التنزيل]', true, CYAN)], { s: 11 }) }),
+      P(['إشارةً إلى طلبكم نقل ', ph('[نوع الحمولة]'), ' من ', ph('[موقع التحميل]'), ' في ', city(FROM, '[مدينة التحميل]'), ' إلى ', ph('[موقع التنزيل]'), ' في ', city(TO, '[مدينة التنزيل]'), '، يسرّنا أن نقدم لكم عرض سعرنا الموضح أدناه:'],
         { after: 160, line: 320, align: AlignmentType.BOTH }),
 
       table(cw, priceRows),
@@ -155,7 +160,7 @@ const doc = new Document({
 
       heading('نطاق الخدمة'),
       bullet('توفير الشاحنات المناسبة للحمولة بحالة فنية جيدة.'),
-      bullet('النقل من موقع التحميل في نيوم إلى موقع التنزيل في حائل، مع متابعة الرحلة والتواصل مع مسؤول الشحنة حتى التسليم.'),
+      bullet(['النقل من موقع التحميل في ', city(FROM, '[مدينة التحميل]'), ' إلى موقع التنزيل في ', city(TO, '[مدينة التنزيل]'), '، مع متابعة الرحلة والتواصل مع مسؤول الشحنة حتى التسليم.']),
 
       heading('الشروط والأحكام'),
       num('الأسعار بالريال السعودي، والإجمالي يشمل ضريبة القيمة المضافة (15%).'),
