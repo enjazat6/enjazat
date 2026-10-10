@@ -64,6 +64,7 @@ function heading(t) {
 
 // ===== header: logo (right) + document title (left)
 const logo = fs.readFileSync(require('path').join(__dirname, '../brand/logo-horizontal.png'));
+const stamp = fs.readFileSync(require('path').join(__dirname, '../brand/stamp-rotated-30.png'));
 const header = new Header({ children: [
   table([5200, W - 5200], [new TableRow({ children: [
     cell(new Paragraph({ bidirectional: true, alignment: AlignmentType.START, children: [
@@ -124,7 +125,8 @@ const sign = table([5600, W - 5600], [new TableRow({ children: [
     P([''], { after: 250 }),
   ], 5600, { borders: noBorders, v: VerticalAlign.TOP }),
   cell([
-    P([{ t: 'الختم', c: MUTED, s: 9.5 }], { align: AlignmentType.CENTER, after: 650 }),
+    new Paragraph({ bidirectional: true, alignment: AlignmentType.CENTER, spacing: { before: 0, after: 0 }, children: [
+      new ImageRun({ type: 'png', data: stamp, transformation: { width: 150, height: 150 } }) ] }),
   ], W - 5600, { borders: noBorders, v: VerticalAlign.TOP }),
 ] })], { borders: noBorders });
 
