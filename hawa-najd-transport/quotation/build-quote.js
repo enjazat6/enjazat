@@ -66,7 +66,7 @@ function heading(t) {
 
 // ===== header: logo (right) + document title (left)
 const logo = fs.readFileSync(path.join(__dirname, '../brand/logo-horizontal.png'));
-// The signature is kept out of the repository; without the file the letter keeps an empty space to sign by hand.
+// Manager's signature; if the file is missing the letter keeps an empty space to sign by hand.
 const signature = fs.existsSync(path.join(__dirname, '../brand/signature.png')) ? fs.readFileSync(path.join(__dirname, '../brand/signature.png')) : null;
 // Stamp tilt changes on every quotation (15°–40° either way) so no two letters look copy-pasted;
 // set STAMP_ANGLE to force a value.
