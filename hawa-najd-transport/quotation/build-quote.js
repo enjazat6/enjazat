@@ -1,4 +1,6 @@
 const fs = require('fs');
+const os = require('os'), path = require('path');
+const { execFileSync } = require('child_process');
 const {
   Document, Packer, Paragraph, TextRun, ImageRun, Table, TableRow, TableCell, WidthType,
   AlignmentType, BorderStyle, ShadingType, VerticalAlign, Header, Footer, LevelFormat, TableLayoutType,
@@ -63,12 +65,16 @@ function heading(t) {
 }
 
 // ===== header: logo (right) + document title (left)
-const logo = fs.readFileSync(require('path').join(__dirname, '../brand/logo-horizontal.png'));
-const stamp = fs.readFileSync(require('path').join(__dirname, '../brand/stamp-original.png'));
+const logo = fs.readFileSync(path.join(__dirname, '../brand/logo-horizontal.png'));
 // Stamp tilt changes on every quotation (15°–40° either way) so no two letters look copy-pasted;
 // set STAMP_ANGLE to force a value.
 const STAMP_ANGLE = process.env.STAMP_ANGLE !== undefined ? Number(process.env.STAMP_ANGLE)
   : Math.round((15 + Math.random() * 25) * (Math.random() < 0.5 ? -1 : 1));
+// The tilt is baked into the image (not a Word rotation) so every viewer shows it the same way.
+const stampFile = path.join(os.tmpdir(), `hn-stamp-${process.pid}.png`);
+execFileSync('python3', ['-I', path.join(__dirname, 'stamp.py'), path.join(__dirname, '../brand/stamp-original.png'), String(STAMP_ANGLE), stampFile]);
+const stamp = fs.readFileSync(stampFile);
+fs.unlinkSync(stampFile);
 const header = new Header({ children: [
   table([5200, W - 5200], [new TableRow({ children: [
     cell(new Paragraph({ bidirectional: true, alignment: AlignmentType.START, children: [
@@ -130,7 +136,7 @@ const sign = table([5600, W - 5600], [new TableRow({ children: [
   ], 5600, { borders: noBorders, v: VerticalAlign.TOP }),
   cell([
     new Paragraph({ bidirectional: true, alignment: AlignmentType.CENTER, spacing: { before: 0, after: 0 }, children: [
-      new ImageRun({ type: 'png', data: stamp, transformation: { width: 128, height: 128, rotation: STAMP_ANGLE } }) ] }),
+      new ImageRun({ type: 'png', data: stamp, transformation: { width: 128, height: 128 } }) ] }),
   ], W - 5600, { borders: noBorders, v: VerticalAlign.TOP }),
 ] })], { borders: noBorders });
 
