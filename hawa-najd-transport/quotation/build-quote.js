@@ -5,7 +5,7 @@ const {
 } = require('docx');
 
 const NAVY = '0E2A47', CYAN = '0E7490', ICE = 'E6F4F8', MUTED = '5B7189', LINE = 'D5E0E9', INK = '12283F';
-const FONT = 'IBM Plex Sans Arabic';
+const FONT = 'Noto Naskh Arabic';
 const W = 9906; // A4 content width in DXA with 1000 margins
 
 // Text pieces: strings, or {t, ph:true} for placeholders, or {t, b, c, s}
@@ -13,7 +13,7 @@ function runs(parts, base = {}) {
   if (!Array.isArray(parts)) parts = [parts];
   return parts.map(p => {
     if (typeof p === 'string') p = { t: p };
-    const size = (p.s || base.s || 10.5) * 2;
+    const size = (p.s || base.s || 11) * 2;
     const bold = p.b ?? base.b ?? false;
     return new TextRun({
       text: p.t, rightToLeft: true, bold, boldComplexScript: bold,

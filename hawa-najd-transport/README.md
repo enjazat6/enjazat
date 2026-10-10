@@ -66,7 +66,8 @@
 ## الهوية البصرية
 - الشعار: `brand/logo-horizontal.png` و`brand/logo-horizontal.svg`، والرمز وحده `brand/logo-icon.svg`
 - الألوان: كحلي `#0E2A47`، فيروزي `#0E7490`، سماوي `#06B6D4`، ثلجي `#CFFAFE`
-- الخط: IBM Plex Sans Arabic
+- خط الخطابات وعروض الأسعار: Noto Naskh Arabic (معتمد)
+- خط البروفايل والهوية: IBM Plex Sans Arabic
 
 ## قوالب
 - `quotation/عرض-سعر-نقل-نيوم-حائل-هوى-نجد.docx`: عرض سعر نقل (نيوم ← حائل)
