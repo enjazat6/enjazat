@@ -12,7 +12,9 @@ const W = 9906;
 
 // Route: node quote.js out.docx [مدينة التحميل] [مدينة التنزيل] — omitted cities stay as yellow placeholders
 const FROM = process.argv[3], TO = process.argv[4];
-const ROUTE = FROM && TO ? `من ${FROM} إلى ${TO}` : 'من [مدينة التحميل] إلى [مدينة التنزيل]'; // A4 content width in DXA with 1000 margins
+const ROUTE = FROM && TO ? `من ${FROM} إلى ${TO}` : 'من [مدينة التحميل] إلى [مدينة التنزيل]';
+// QUOTE_TYPE=rental: monthly truck hire with driver; the two cities are then the work sites.
+const RENTAL = process.env.QUOTE_TYPE === 'rental';
 
 // Text pieces: strings, or {t, ph:true} for placeholders, or {t, b, c, s}
 function runs(parts, base = {}) {
@@ -119,19 +121,23 @@ const meta = table([2900, 4106, 2900], [new TableRow({ children: [
 // ===== price table: one row per truck type, priced per trip (no trip count, VAT excluded)
 // Trucks come as extra args "النوع:السعر", e.g. لوبد:6000 "تريلا سطحة:5500"; none = two placeholder rows.
 const TRUCKS = process.argv.slice(5).map(a => { const [type, price] = a.split(':'); return { type, price: Number(price) }; });
-const trucks = TRUCKS.length ? TRUCKS : [{}, {}];
+const trucks = TRUCKS.length ? TRUCKS : Array.from({ length: RENTAL ? 4 : 2 }, () => ({}));
 const money = n => n.toLocaleString('en-US');
 const cw = [560, 2300, 4846, 2200];
 const th = (t, w) => cell(P([{ t, b: true, c: 'FFFFFF', s: 9.5 }], { after: 0, align: AlignmentType.CENTER }), w, { fill: NAVY });
 const td = (parts, w, o = {}) => cell(P(parts, { after: 0, s: 10.5, align: o.align || AlignmentType.CENTER, line: 280, b: o.b }), w, o);
+const siteA = (b, c) => city(FROM, '[موقع العمل]', b, c), siteB = (b, c) => city(TO, '[موقع العمل]', b, c);
 const routeCell = cell([
-  P([{ t: 'نقل حمولات من ', b: true }, city(FROM, '[مدينة التحميل]', true), { t: ' إلى ', b: true }, city(TO, '[مدينة التنزيل]', true)], { after: 0, s: 10.5, line: 280, align: AlignmentType.CENTER }),
+  P(RENTAL
+    ? [{ t: 'تأجير شهري مع السائق للعمل في ', b: true }, siteA(true), { t: ' و', b: true }, siteB(true)]
+    : [{ t: 'نقل حمولات من ', b: true }, city(FROM, '[مدينة التحميل]', true), { t: ' إلى ', b: true }, city(TO, '[مدينة التنزيل]', true)],
+    { after: 0, s: 10.5, line: 280, align: AlignmentType.CENTER }),
 ], cw[2], { rowSpan: trucks.length });
 const priceRows = [
-  new TableRow({ tableHeader: true, children: ['م', 'نوع الشاحنة', 'البيان', 'سعر الرحلة (ريال)'].map((t, i) => th(t, cw[i])) }),
+  new TableRow({ tableHeader: true, children: ['م', RENTAL ? 'المعدات / الشاحنات' : 'نوع الشاحنة', 'البيان', RENTAL ? 'الإيجار الشهري (ريال)' : 'سعر الرحلة (ريال)'].map((t, i) => th(t, cw[i])) }),
   ...trucks.map((tr, i) => new TableRow({ children: [
     td(String(i + 1), cw[0]),
-    td([tr.type ? { t: tr.type, b: true } : ph('[نوع الشاحنة]')], cw[1]),
+    td([tr.type ? { t: tr.type, b: true } : ph(RENTAL ? '[المعدة / الشاحنة]' : '[نوع الشاحنة]')], cw[1]),
     ...(i === 0 ? [routeCell] : []),
     td([tr.price ? { t: money(tr.price), b: true, c: NAVY } : ph('[ ]')], cw[3], { fill: ICE }),
   ] })),
@@ -158,7 +164,7 @@ const bullet = (parts) => P(parts, { numbering: { reference: 'bul', level: 0 }, 
 const num = (parts) => P(parts, { numbering: { reference: 'num', level: 0 }, after: 50 });
 
 const doc = new Document({
-  creator: 'مؤسسة هوى نجد للنقليات', title: `عرض سعر - نقل ${ROUTE}`,
+  creator: 'مؤسسة هوى نجد للنقليات', title: RENTAL ? 'عرض سعر - تأجير شاحنات مع السائق' : `عرض سعر - نقل ${ROUTE}`,
   styles: { default: { document: { run: { font: { ascii: FONT, hAnsi: FONT, cs: FONT, eastAsia: FONT }, size: 21, sizeComplexScript: 21, rightToLeft: true } } } },
   numbering: { config: [
     { reference: 'bul', levels: [{ level: 0, format: LevelFormat.BULLET, text: '■', alignment: AlignmentType.START,
@@ -177,22 +183,38 @@ const doc = new Document({
       P('السلام عليكم ورحمة الله وبركاته، وبعد،', { after: 120 }),
       new Paragraph({ bidirectional: true, spacing: { after: 140 },
         border: { right: { style: BorderStyle.SINGLE, size: 24, color: CYAN, space: 6 } },
-        children: runs([{ t: 'الموضوع: ', b: true, c: NAVY }, { t: 'عرض سعر لنقل حمولات من ', b: true, c: CYAN }, city(FROM, '[مدينة التحميل]', true, CYAN), { t: ' إلى ', b: true, c: CYAN }, city(TO, '[مدينة التنزيل]', true, CYAN)], { s: 11 }) }),
-      P(['إشارةً إلى طلبكم نقل حمولات من ', city(FROM, '[مدينة التحميل]'), ' إلى ', city(TO, '[مدينة التنزيل]'), '، يسرّنا أن نقدم لكم عرض سعرنا الموضح أدناه:'],
+        children: runs([{ t: 'الموضوع: ', b: true, c: NAVY }, ...(RENTAL
+          ? [{ t: 'عرض سعر لتأجير شاحنات مع السائق للعمل في ', b: true, c: CYAN }, siteA(true, CYAN), { t: ' و', b: true, c: CYAN }, siteB(true, CYAN)]
+          : [{ t: 'عرض سعر لنقل حمولات من ', b: true, c: CYAN }, city(FROM, '[مدينة التحميل]', true, CYAN), { t: ' إلى ', b: true, c: CYAN }, city(TO, '[مدينة التنزيل]', true, CYAN)])], { s: 11 }) }),
+      P(RENTAL
+        ? ['إشارةً إلى طلبكم استئجار شاحنات مع السائق للعمل في ', siteA(), ' و', siteB(), ' بإيجار شهري، يسرّنا أن نقدم لكم عرض سعرنا الموضح أدناه:']
+        : ['إشارةً إلى طلبكم نقل حمولات من ', city(FROM, '[مدينة التحميل]'), ' إلى ', city(TO, '[مدينة التنزيل]'), '، يسرّنا أن نقدم لكم عرض سعرنا الموضح أدناه:'],
         { after: 160, line: 320, align: AlignmentType.BOTH }),
 
       table(cw, priceRows),
-      P([{ t: 'الأسعار المذكورة لكل رحلة.', c: MUTED, s: 9.5 }], { before: 80, after: 60 }),
+      P([{ t: RENTAL ? 'الأسعار المذكورة لكل شاحنة شهرياً.' : 'الأسعار المذكورة لكل رحلة.', c: MUTED, s: 9.5 }], { before: 80, after: 60 }),
 
       heading('نطاق الخدمة'),
-      bullet('توفير الشاحنات المناسبة للحمولة بحالة فنية جيدة.'),
-      bullet(['النقل من موقع التحميل في ', city(FROM, '[مدينة التحميل]'), ' إلى موقع التنزيل في ', city(TO, '[مدينة التنزيل]'), '، مع متابعة الرحلة والتواصل مع مسؤول الشحنة حتى التسليم.']),
+      ...(RENTAL ? [
+        bullet('توفير الشاحنات المطلوبة بحالة فنية جيدة مع السائق.'),
+        bullet(['تشغيل الشاحنات في مواقع العمل في ', siteA(), ' و', siteB(), '.']),
+      ] : [
+        bullet('توفير الشاحنات المناسبة للحمولة بحالة فنية جيدة.'),
+        bullet(['النقل من موقع التحميل في ', city(FROM, '[مدينة التحميل]'), ' إلى موقع التنزيل في ', city(TO, '[مدينة التنزيل]'), '، مع متابعة الرحلة والتواصل مع مسؤول الشحنة حتى التسليم.']),
+      ]),
 
       heading('الشروط والأحكام'),
       num('الأسعار بالريال السعودي، ولا تشمل ضريبة القيمة المضافة (15%).'),
-      num('يتولى العميل أعمال التحميل والتنزيل وتوفير معداتها، ما لم يُتفق كتابياً على خلاف ذلك.'),
-      num('يتولى العميل استخراج تصاريح دخول الشاحنات والسائقين إلى مواقع التحميل والتنزيل في حال تطلّب الأمر ذلك.'),
-      num('شروط الدفع: مقدماً لكل رحلة يتم تحميلها.'),
+      ...(RENTAL ? [
+        num('يبدأ احتساب الشهر من يوم وصول المعدات إلى مواقعها.'),
+        num('تتحمل مؤسستنا تكاليف الصيانة والمحروقات.'),
+        num('يتولى العميل استخراج تصاريح دخول الشاحنات والسائقين إلى مواقع العمل في حال تطلّب الأمر ذلك.'),
+        num(['شروط الدفع: ', ph('[ ]'), '.']),
+      ] : [
+        num('يتولى العميل أعمال التحميل والتنزيل وتوفير معداتها، ما لم يُتفق كتابياً على خلاف ذلك.'),
+        num('يتولى العميل استخراج تصاريح دخول الشاحنات والسائقين إلى مواقع التحميل والتنزيل في حال تطلّب الأمر ذلك.'),
+        num('شروط الدفع: مقدماً لكل رحلة يتم تحميلها.'),
+      ]),
       num('يبدأ التنفيذ بعد استلام أمر التعميد أو توقيع العقد.'),
 
             P(['آملين أن يحظى عرضنا بقبولكم، ولأي استفسار نسعد بتواصلكم على الجوال: ', { t: '0550994799 - 0537262620', b: true, c: CYAN }], { before: 140, after: 40 }),
