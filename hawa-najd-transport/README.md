@@ -65,7 +65,7 @@
 
 ## الهوية البصرية
 - الشعار: `brand/logo-horizontal.png` و`brand/logo-horizontal.svg`، والرمز وحده `brand/logo-icon.svg`
-- التوقيع (المدير العام فيصل السبيعي): `brand/signature.png` (المستخدم في الخطابات) و`brand/signature-transparent.png` (شفاف). ثابت في كل العروض
+- التوقيع (المدير العام فيصل السبيعي): `brand/signature.png` (المستخدم في الخطابات) و`brand/signature-transparent.png` (شفاف). يتغير موضعه قليلاً في كل عرض، ويمكن تحريكه عمداً بـ `SIG_DX` (سم، + لليسار) و`SIG_DY` (سم، - للأعلى)
 - الختم: `brand/stamp-original.png` (شفاف). يوضع في الخطابات كطبعة حبر واقعية تختلف في كل عرض: ميل بين 15° و40° يميناً أو يساراً، وتفاوت في كثافة الحبر وجهة أخف وحبيبات ورق (`quotation/stamp.py`)
 - الألوان: كحلي `#0E2A47`، فيروزي `#0E7490`، سماوي `#06B6D4`، ثلجي `#CFFAFE`
 - خط الخطابات وعروض الأسعار: Noto Naskh Arabic (معتمد)

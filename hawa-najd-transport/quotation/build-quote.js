@@ -4,6 +4,7 @@ const { execFileSync } = require('child_process');
 const {
   Document, Packer, Paragraph, TextRun, ImageRun, Table, TableRow, TableCell, WidthType,
   AlignmentType, BorderStyle, ShadingType, VerticalAlign, Header, Footer, LevelFormat, TableLayoutType,
+  HorizontalPositionRelativeFrom, VerticalPositionRelativeFrom, TextWrappingType,
 } = require('docx');
 
 const NAVY = '0E2A47', CYAN = '0E7490', ICE = 'E6F4F8', MUTED = '5B7189', LINE = 'D5E0E9', INK = '12283F';
@@ -71,6 +72,12 @@ function heading(t) {
 const logo = fs.readFileSync(path.join(__dirname, '../brand/logo-horizontal.png'));
 // Manager's signature; if the file is missing the letter keeps an empty space to sign by hand.
 const signature = fs.existsSync(path.join(__dirname, '../brand/signature.png')) ? fs.readFileSync(path.join(__dirname, '../brand/signature.png')) : null;
+// Signature placement (EMU, 914400 = 1 inch) inside the 5600-twip signature cell, measured from its left edge.
+// It moves a little on every letter; SIG_DX / SIG_DY (cm, + = left / down) nudge it on purpose.
+const EMU_CM = 360000, SIG_W = 125, SIG_H = Math.round(125 * 418 / 658);
+const rnd = (a, b) => a + Math.random() * (b - a);
+const SIG_X = Math.round((5.2 - SIG_W * 2.54 / 96 - 0.6 - Number(process.env.SIG_DX ?? rnd(-0.3, 0.8))) * EMU_CM);
+const SIG_Y = Math.round((0.35 + Number(process.env.SIG_DY ?? rnd(-0.25, 0.15))) * EMU_CM);
 // Stamp tilt changes on every quotation (15°–40° either way) so no two letters look copy-pasted;
 // set STAMP_ANGLE to force a value.
 const STAMP_ANGLE = process.env.STAMP_ANGLE !== undefined ? Number(process.env.STAMP_ANGLE)
@@ -148,11 +155,15 @@ const sign = table([5600, W - 5600], [new TableRow({ children: [
   cell([
     P([{ t: 'مؤسسة هوى نجد للنقليات', b: true, c: NAVY }], { after: 40 }),
     P(['المدير العام / فيصل السبيعي'], { after: 40 }),
-    P([{ t: 'التوقيع:', c: MUTED, s: 9.5 }], { after: 0 }),
-    signature
-      ? new Paragraph({ bidirectional: true, alignment: AlignmentType.START, indent: { start: 400 }, spacing: { before: 0, after: 0 }, children: [
-          new ImageRun({ type: 'png', data: signature, transformation: { width: 125, height: Math.round(125 * 418 / 658) } }) ] })
-      : P([''], { after: 700 }),
+    new Paragraph({ bidirectional: true, alignment: AlignmentType.START, spacing: { before: 0, after: 0 }, children: [
+      ...runs([{ t: 'التوقيع:', c: MUTED, s: 9.5 }]),
+      // Floating so it can sit a little higher or lower and shift sideways, like a real hand signature.
+      ...(signature ? [new ImageRun({ type: 'png', data: signature, transformation: { width: SIG_W, height: SIG_H },
+        floating: { horizontalPosition: { relative: HorizontalPositionRelativeFrom.COLUMN, offset: SIG_X },
+          verticalPosition: { relative: VerticalPositionRelativeFrom.PARAGRAPH, offset: SIG_Y },
+          wrap: { type: TextWrappingType.NONE }, allowOverlap: true, behindDocument: false } })] : []),
+    ] }),
+    P([''], { after: 700 }),
   ], 5600, { borders: noBorders, v: VerticalAlign.TOP }),
   cell([
     new Paragraph({ bidirectional: true, alignment: AlignmentType.CENTER, spacing: { before: 0, after: 0 }, children: [
@@ -225,4 +236,4 @@ const doc = new Document({
   }],
 });
 
-Packer.toBuffer(doc).then(b => { fs.writeFileSync(process.argv[2], b); console.log('ok, stamp angle', STAMP_ANGLE); });
+Packer.toBuffer(doc).then(b => { fs.writeFileSync(process.argv[2], b); console.log('ok, stamp angle', STAMP_ANGLE, 'signature x/y cm', (SIG_X / EMU_CM).toFixed(2), (SIG_Y / EMU_CM).toFixed(2)); });
