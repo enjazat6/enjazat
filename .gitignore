@@ -141,3 +141,6 @@ dist
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 .vite/
+
+# Manager signature: never commit
+hawa-najd-transport/brand/signature*.png

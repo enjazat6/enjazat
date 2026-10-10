@@ -66,6 +66,8 @@ function heading(t) {
 
 // ===== header: logo (right) + document title (left)
 const logo = fs.readFileSync(path.join(__dirname, '../brand/logo-horizontal.png'));
+// The signature is kept out of the repository; without the file the letter keeps an empty space to sign by hand.
+const signature = fs.existsSync(path.join(__dirname, '../brand/signature.png')) ? fs.readFileSync(path.join(__dirname, '../brand/signature.png')) : null;
 // Stamp tilt changes on every quotation (15°–40° either way) so no two letters look copy-pasted;
 // set STAMP_ANGLE to force a value.
 const STAMP_ANGLE = process.env.STAMP_ANGLE !== undefined ? Number(process.env.STAMP_ANGLE)
@@ -132,7 +134,10 @@ const sign = table([5600, W - 5600], [new TableRow({ children: [
     P([{ t: 'مؤسسة هوى نجد للنقليات', b: true, c: NAVY }], { after: 40 }),
     P(['المدير العام / فيصل السبيعي'], { after: 160 }),
     P([{ t: 'التوقيع:', c: MUTED, s: 9.5 }], { after: 0 }),
-    P([''], { after: 250 }),
+    signature
+      ? new Paragraph({ bidirectional: true, alignment: AlignmentType.START, indent: { start: 400 }, spacing: { before: 0, after: 0 }, children: [
+          new ImageRun({ type: 'png', data: signature, transformation: { width: 140, height: Math.round(140 * 418 / 658) } }) ] })
+      : P([''], { after: 900 }),
   ], 5600, { borders: noBorders, v: VerticalAlign.TOP }),
   cell([
     new Paragraph({ bidirectional: true, alignment: AlignmentType.CENTER, spacing: { before: 0, after: 0 }, children: [
