@@ -132,12 +132,12 @@ priceRows.push(totalRow('المجموع قبل الضريبة', ph('[ ]')), tota
 const sign = table([5600, W - 5600], [new TableRow({ children: [
   cell([
     P([{ t: 'مؤسسة هوى نجد للنقليات', b: true, c: NAVY }], { after: 40 }),
-    P(['المدير العام / فيصل السبيعي'], { after: 160 }),
+    P(['المدير العام / فيصل السبيعي'], { after: 40 }),
     P([{ t: 'التوقيع:', c: MUTED, s: 9.5 }], { after: 0 }),
     signature
       ? new Paragraph({ bidirectional: true, alignment: AlignmentType.START, indent: { start: 400 }, spacing: { before: 0, after: 0 }, children: [
-          new ImageRun({ type: 'png', data: signature, transformation: { width: 140, height: Math.round(140 * 418 / 658) } }) ] })
-      : P([''], { after: 900 }),
+          new ImageRun({ type: 'png', data: signature, transformation: { width: 125, height: Math.round(125 * 418 / 658) } }) ] })
+      : P([''], { after: 700 }),
   ], 5600, { borders: noBorders, v: VerticalAlign.TOP }),
   cell([
     new Paragraph({ bidirectional: true, alignment: AlignmentType.CENTER, spacing: { before: 0, after: 0 }, children: [
