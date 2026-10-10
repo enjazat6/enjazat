@@ -48,6 +48,7 @@ function cell(children, width, o = {}) {
     width: { size: width, type: WidthType.DXA }, columnSpan: o.span,
     verticalAlign: o.v || VerticalAlign.CENTER,
     shading: o.fill ? { type: ShadingType.CLEAR, color: 'auto', fill: o.fill } : undefined,
+    rowSpan: o.rowSpan,
     margins: { top: o.mt ?? 70, bottom: o.mb ?? 70, left: 110, right: 110 },
     borders: o.borders || { top: thin, bottom: thin, left: thin, right: thin },
     children: Array.isArray(children) ? children : [children],
@@ -106,27 +107,28 @@ const meta = table([2900, 4106, 2900], [new TableRow({ children: [
   cell(P([label('صلاحية العرض:  '), { t: '15 يوماً', b: true }, label('  من تاريخه')], { after: 0 }), 2900, { fill: ICE }),
 ] })]);
 
-// ===== price table
-const cw = [560, 3560, 1700, 1100, 1480, 1506];
+// ===== price table: one row per truck type, priced per trip (no trip count, VAT excluded)
+// Trucks come as extra args "النوع:السعر", e.g. لوبد:6000 "تريلا سطحة:5500"; none = two placeholder rows.
+const TRUCKS = process.argv.slice(5).map(a => { const [type, price] = a.split(':'); return { type, price: Number(price) }; });
+const trucks = TRUCKS.length ? TRUCKS : [{}, {}];
+const money = n => n.toLocaleString('en-US');
+const cw = [560, 2300, 4846, 2200];
 const th = (t, w) => cell(P([{ t, b: true, c: 'FFFFFF', s: 9.5 }], { after: 0, align: AlignmentType.CENTER }), w, { fill: NAVY });
-const td = (parts, w, o = {}) => cell(P(parts, { after: 0, s: 10, align: o.align || AlignmentType.CENTER, line: 280 }), w, o);
+const td = (parts, w, o = {}) => cell(P(parts, { after: 0, s: 10.5, align: o.align || AlignmentType.CENTER, line: 280, b: o.b }), w, o);
+const routeCell = cell([
+  P([{ t: 'نقل ', b: true }, ph('[نوع الحمولة]'), { t: ' من ', b: true }, city(FROM, '[مدينة التحميل]', true), { t: ' إلى ', b: true }, city(TO, '[مدينة التنزيل]', true)], { after: 40, s: 10, line: 280 }),
+  P([{ t: 'التحميل: ', c: MUTED }, ph(FROM ? `[موقع التحميل في ${FROM}]` : '[موقع التحميل]')], { after: 20, s: 9, line: 260 }),
+  P([{ t: 'التنزيل: ', c: MUTED }, ph(TO ? `[موقع التنزيل في ${TO}]` : '[موقع التنزيل]')], { after: 0, s: 9, line: 260 }),
+], cw[2], { rowSpan: trucks.length });
 const priceRows = [
-  new TableRow({ tableHeader: true, children: ['م', 'البيان', 'نوع الشاحنة', 'عدد الرحلات', 'سعر الرحلة (ريال)', 'الإجمالي (ريال)'].map((t, i) => th(t, cw[i])) }),
-  new TableRow({ children: [
-    td('1', cw[0]),
-    cell([
-      P([{ t: 'نقل ', b: true }, ph('[نوع الحمولة]'), { t: ' من ', b: true }, city(FROM, '[مدينة التحميل]', true), { t: ' إلى ', b: true }, city(TO, '[مدينة التنزيل]', true)], { after: 40, s: 10, line: 280 }),
-      P([{ t: 'التحميل: ', c: MUTED }, ph(FROM ? `[موقع التحميل في ${FROM}]` : '[موقع التحميل]')], { after: 20, s: 9, line: 260 }),
-      P([{ t: 'التنزيل: ', c: MUTED }, ph(TO ? `[موقع التنزيل في ${TO}]` : '[موقع التنزيل]')], { after: 0, s: 9, line: 260 }),
-    ], cw[1]),
-    td([ph('[تريلا سطحة / لوبد]')], cw[2]), td([ph('[ ]')], cw[3]), td([ph('[ ]')], cw[4]), td([ph('[ ]')], cw[5]),
-  ] }),
+  new TableRow({ tableHeader: true, children: ['م', 'نوع الشاحنة', 'البيان', 'سعر الرحلة (ريال)'].map((t, i) => th(t, cw[i])) }),
+  ...trucks.map((tr, i) => new TableRow({ children: [
+    td(String(i + 1), cw[0]),
+    td([tr.type ? { t: tr.type, b: true } : ph('[نوع الشاحنة]')], cw[1]),
+    ...(i === 0 ? [routeCell] : []),
+    td([tr.price ? { t: money(tr.price), b: true, c: NAVY } : ph('[ ]')], cw[3], { fill: ICE }),
+  ] })),
 ];
-const totalRow = (t, val, strong) => new TableRow({ children: [
-  cell(P([{ t, b: true, c: strong ? 'FFFFFF' : NAVY, s: 10 }], { after: 0, align: AlignmentType.END }), W - cw[5], { span: 5, fill: strong ? NAVY : ICE }),
-  cell(P([val], { after: 0, align: AlignmentType.CENTER, b: true, s: 10.5 }), cw[5], { fill: strong ? 'CFFAFE' : undefined }),
-] });
-priceRows.push(totalRow('المجموع قبل الضريبة', ph('[ ]')), totalRow('ضريبة القيمة المضافة 15%', ph('[ ]')), totalRow('الإجمالي شاملاً الضريبة', ph('[ ]'), true));
 
 // ===== signature block
 const sign = table([5600, W - 5600], [new TableRow({ children: [
@@ -173,14 +175,14 @@ const doc = new Document({
         { after: 160, line: 320, align: AlignmentType.BOTH }),
 
       table(cw, priceRows),
-      P([{ t: 'المبلغ الإجمالي كتابةً: ', b: true }, ph('[ ]'), ' ريال سعودي فقط لا غير.'], { before: 100, after: 60 }),
+      P([{ t: 'الأسعار المذكورة لكل رحلة.', c: MUTED, s: 9.5 }], { before: 80, after: 60 }),
 
       heading('نطاق الخدمة'),
       bullet('توفير الشاحنات المناسبة للحمولة بحالة فنية جيدة.'),
       bullet(['النقل من موقع التحميل في ', city(FROM, '[مدينة التحميل]'), ' إلى موقع التنزيل في ', city(TO, '[مدينة التنزيل]'), '، مع متابعة الرحلة والتواصل مع مسؤول الشحنة حتى التسليم.']),
 
       heading('الشروط والأحكام'),
-      num('الأسعار بالريال السعودي، والإجمالي يشمل ضريبة القيمة المضافة (15%).'),
+      num('الأسعار بالريال السعودي، ولا تشمل ضريبة القيمة المضافة (15%).'),
       num('يتولى العميل أعمال التحميل والتنزيل وتوفير معداتها، ما لم يُتفق كتابياً على خلاف ذلك.'),
       num('يتولى العميل استخراج تصاريح دخول الشاحنات والسائقين إلى مواقع التحميل والتنزيل في حال تطلّب الأمر ذلك.'),
       num(['شروط الدفع: ', ph('[50% عند التعميد و50% بعد التسليم]'), '.']),
