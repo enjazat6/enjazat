@@ -75,7 +75,7 @@ const header = new Header({ children: [
 const footer = new Footer({ children: [
   new Paragraph({ spacing: { after: 40 }, border: { top: { style: BorderStyle.SINGLE, size: 12, color: NAVY, space: 4 } }, children: [] }),
   P([{ t: 'مؤسسة هوى نجد للنقليات', b: true, c: NAVY },
-     '   |   السجل التجاري: 1010616305   |   الرقم الضريبي: 310241783300003'],
+     '   |   السجل التجاري: 1010616305   |   الرقم الموحد: 7016425071   |   الرقم الضريبي: 310241783300003'],
     { align: AlignmentType.CENTER, s: 8, c: MUTED, after: 20 }),
   P(['الرياض - حي العارض - طريق الملك عبدالعزيز   |   الجوال وواتساب: 0550994799 - 0537262620   |   Info@hawaanajd.com   |   www.hawaanajd.com'],
     { align: AlignmentType.CENTER, s: 8, c: MUTED, after: 0 }),
@@ -115,7 +115,7 @@ priceRows.push(totalRow('المجموع قبل الضريبة', ph('[ ]')), tota
 const sign = table([5600, W - 5600], [new TableRow({ children: [
   cell([
     P([{ t: 'مؤسسة هوى نجد للنقليات', b: true, c: NAVY }], { after: 40 }),
-    P(['المدير العام / ', ph('[الاسم]')], { after: 160 }),
+    P(['المدير العام / فيصل مطلق ابوثنين السبيعي'], { after: 160 }),
     P([{ t: 'التوقيع:', c: MUTED, s: 9.5 }], { after: 0 }),
     P([''], { after: 450 }),
   ], 5600, { borders: noBorders, v: VerticalAlign.TOP }),
