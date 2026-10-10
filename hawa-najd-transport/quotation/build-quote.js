@@ -101,10 +101,10 @@ const footer = new Footer({ children: [
 
 // ===== reference strip
 const label = (t) => ({ t, c: MUTED, s: 9 });
-// Quotation date: today (or QUOTE_DATE=YYYY-MM-DD), Gregorian plus Umm al-Qura Hijri.
+// Quotation date: today in Saudi time (or QUOTE_DATE=YYYY-MM-DD), Gregorian plus Umm al-Qura Hijri.
 const QDATE = process.env.QUOTE_DATE ? new Date(`${process.env.QUOTE_DATE}T12:00:00`) : new Date();
 const dmy = (cal) => {
-  const p = Object.fromEntries(new Intl.DateTimeFormat(`en-u-ca-${cal}`, { day: '2-digit', month: '2-digit', year: 'numeric' })
+  const p = Object.fromEntries(new Intl.DateTimeFormat(`en-u-ca-${cal}`, { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Asia/Riyadh' })
     .formatToParts(QDATE).map(x => [x.type, x.value]));
   return `${p.day} / ${p.month} / ${p.year.replace(/\D/g, '')}`;
 };
