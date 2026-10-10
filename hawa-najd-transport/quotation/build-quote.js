@@ -72,12 +72,12 @@ const header = new Header({ children: [
 
 // ===== footer: registration data
 const footer = new Footer({ children: [
-  new Paragraph({ spacing: { after: 40 }, border: { top: { style: BorderStyle.SINGLE, size: 12, color: NAVY, space: 4 } }, children: [] }),
   P([{ t: 'مؤسسة هوى نجد للنقليات', b: true, c: NAVY },
-     '   |   السجل التجاري: 1010616305   |   الرقم الموحد: 7016425071   |   الرقم الضريبي: 310241783300003'],
-    { align: AlignmentType.CENTER, s: 8, c: MUTED, after: 20 }),
-  P(['الرياض - حي العارض - طريق الملك عبدالعزيز   |   الجوال: 0550994799 - 0537262620   |   Info@hawaanajd.com   |   www.hawaanajd.com'],
-    { align: AlignmentType.CENTER, s: 8, c: MUTED, after: 0 }),
+     '  |  السجل التجاري: 1010616305  |  الرقم الموحد: 7016425071  |  الرقم الضريبي: 310241783300003'],
+    { align: AlignmentType.CENTER, s: 7.5, c: MUTED, after: 0, line: 230,
+      border: { top: { style: BorderStyle.SINGLE, size: 10, color: NAVY, space: 3 } } }),
+  P(['الرياض - حي العارض - طريق الملك عبدالعزيز  |  الجوال: 0550994799 - 0537262620  |  Info@hawaanajd.com  |  www.hawaanajd.com'],
+    { align: AlignmentType.CENTER, s: 7.5, c: MUTED, after: 0, line: 230 }),
 ] });
 
 // ===== reference strip
@@ -136,7 +136,7 @@ const doc = new Document({
       style: { run: { color: CYAN, bold: true }, paragraph: { indent: { start: 360, hanging: 300 } } } }] },
   ] },
   sections: [{
-    properties: { page: { margin: { top: 1950, bottom: 1200, left: 1000, right: 1000, header: 500, footer: 400 } } },
+    properties: { page: { margin: { top: 1950, bottom: 1050, left: 1000, right: 1000, header: 500, footer: 380 } } },
     headers: { default: header }, footers: { default: footer },
     children: [
       meta,
