@@ -101,9 +101,18 @@ const footer = new Footer({ children: [
 
 // ===== reference strip
 const label = (t) => ({ t, c: MUTED, s: 9 });
+// Quotation date: today (or QUOTE_DATE=YYYY-MM-DD), Gregorian plus Umm al-Qura Hijri.
+const QDATE = process.env.QUOTE_DATE ? new Date(`${process.env.QUOTE_DATE}T12:00:00`) : new Date();
+const dmy = (cal) => {
+  const p = Object.fromEntries(new Intl.DateTimeFormat(`en-u-ca-${cal}`, { day: '2-digit', month: '2-digit', year: 'numeric' })
+    .formatToParts(QDATE).map(x => [x.type, x.value]));
+  return `${p.day} / ${p.month} / ${p.year.replace(/\D/g, '')}`;
+};
+const TODAY = { g: `${dmy('gregory')}م`, h: `${dmy('islamic-umalqura')}هـ` };
+const QNUM = process.env.QUOTE_NO; // e.g. QUOTE_NO=001
 const meta = table([2900, 4106, 2900], [new TableRow({ children: [
-  cell(P([label('رقم العرض:  '), { t: 'HN-Q-2026-', b: true }, ph('001')], { after: 0 }), 2900, { fill: ICE }),
-  cell(P([label('التاريخ:  '), ph('__ / __ / 2026م'), '  ', label('الموافق '), ph('__ / __ / 1448هـ')], { after: 0, s: 9.5 }), 4106, { fill: ICE }),
+  cell(P([label('رقم العرض:  '), { t: `HN-Q-${new Date().getFullYear()}-`, b: true }, QNUM ? { t: QNUM, b: true } : ph('001')], { after: 0 }), 2900, { fill: ICE }),
+  cell(P([label('التاريخ:  '), { t: TODAY.g, b: true }, '  ', label('الموافق '), { t: TODAY.h, b: true }], { after: 0, s: 9.5 }), 4106, { fill: ICE }),
   cell(P([label('صلاحية العرض:  '), { t: '15 يوماً', b: true }, label('  من تاريخه')], { after: 0 }), 2900, { fill: ICE }),
 ] })]);
 
@@ -116,9 +125,7 @@ const cw = [560, 2300, 4846, 2200];
 const th = (t, w) => cell(P([{ t, b: true, c: 'FFFFFF', s: 9.5 }], { after: 0, align: AlignmentType.CENTER }), w, { fill: NAVY });
 const td = (parts, w, o = {}) => cell(P(parts, { after: 0, s: 10.5, align: o.align || AlignmentType.CENTER, line: 280, b: o.b }), w, o);
 const routeCell = cell([
-  P([{ t: 'نقل ', b: true }, ph('[نوع الحمولة]'), { t: ' من ', b: true }, city(FROM, '[مدينة التحميل]', true), { t: ' إلى ', b: true }, city(TO, '[مدينة التنزيل]', true)], { after: 40, s: 10, line: 280 }),
-  P([{ t: 'التحميل: ', c: MUTED }, ph(FROM ? `[موقع التحميل في ${FROM}]` : '[موقع التحميل]')], { after: 20, s: 9, line: 260 }),
-  P([{ t: 'التنزيل: ', c: MUTED }, ph(TO ? `[موقع التنزيل في ${TO}]` : '[موقع التنزيل]')], { after: 0, s: 9, line: 260 }),
+  P([{ t: 'نقل حمولات من ', b: true }, city(FROM, '[مدينة التحميل]', true), { t: ' إلى ', b: true }, city(TO, '[مدينة التنزيل]', true)], { after: 0, s: 10.5, line: 280, align: AlignmentType.CENTER }),
 ], cw[2], { rowSpan: trucks.length });
 const priceRows = [
   new TableRow({ tableHeader: true, children: ['م', 'نوع الشاحنة', 'البيان', 'سعر الرحلة (ريال)'].map((t, i) => th(t, cw[i])) }),
@@ -171,7 +178,7 @@ const doc = new Document({
       new Paragraph({ bidirectional: true, spacing: { after: 140 },
         border: { right: { style: BorderStyle.SINGLE, size: 24, color: CYAN, space: 6 } },
         children: runs([{ t: 'الموضوع: ', b: true, c: NAVY }, { t: 'عرض سعر لنقل حمولات من ', b: true, c: CYAN }, city(FROM, '[مدينة التحميل]', true, CYAN), { t: ' إلى ', b: true, c: CYAN }, city(TO, '[مدينة التنزيل]', true, CYAN)], { s: 11 }) }),
-      P(['إشارةً إلى طلبكم نقل ', ph('[نوع الحمولة]'), ' من ', ph('[موقع التحميل]'), ' في ', city(FROM, '[مدينة التحميل]'), ' إلى ', ph('[موقع التنزيل]'), ' في ', city(TO, '[مدينة التنزيل]'), '، يسرّنا أن نقدم لكم عرض سعرنا الموضح أدناه:'],
+      P(['إشارةً إلى طلبكم نقل حمولات من ', city(FROM, '[مدينة التحميل]'), ' إلى ', city(TO, '[مدينة التنزيل]'), '، يسرّنا أن نقدم لكم عرض سعرنا الموضح أدناه:'],
         { after: 160, line: 320, align: AlignmentType.BOTH }),
 
       table(cw, priceRows),
@@ -185,7 +192,7 @@ const doc = new Document({
       num('الأسعار بالريال السعودي، ولا تشمل ضريبة القيمة المضافة (15%).'),
       num('يتولى العميل أعمال التحميل والتنزيل وتوفير معداتها، ما لم يُتفق كتابياً على خلاف ذلك.'),
       num('يتولى العميل استخراج تصاريح دخول الشاحنات والسائقين إلى مواقع التحميل والتنزيل في حال تطلّب الأمر ذلك.'),
-      num(['شروط الدفع: ', ph('[50% عند التعميد و50% بعد التسليم]'), '.']),
+      num('شروط الدفع: مقدماً لكل رحلة يتم تحميلها.'),
       num('يبدأ التنفيذ بعد استلام أمر التعميد أو توقيع العقد.'),
 
             P(['آملين أن يحظى عرضنا بقبولكم، ولأي استفسار نسعد بتواصلكم على الجوال: ', { t: '0550994799 - 0537262620', b: true, c: CYAN }], { before: 140, after: 40 }),
