@@ -65,7 +65,6 @@ const header = new Header({ children: [
       new ImageRun({ type: 'png', data: logo, transformation: { width: 196, height: 64 } }) ] }), 5200, { borders: noBorders }),
     cell([
       P([{ t: 'عرض سعر', b: true, s: 20, c: NAVY }], { align: AlignmentType.END, after: 0, line: 260 }),
-      P([{ t: 'QUOTATION  |  خدمات النقل البري', s: 8.5, c: CYAN, b: true }], { align: AlignmentType.END, after: 0 }),
     ], W - 5200, { borders: noBorders }),
   ] })], { borders: noBorders }),
   new Paragraph({ spacing: { after: 0 }, border: { bottom: { style: BorderStyle.SINGLE, size: 24, color: CYAN, space: 1 } }, children: [] }),
@@ -145,7 +144,7 @@ const doc = new Document({
       P([{ t: 'السادة / ', b: true, s: 12 }, ph('[اسم الشركة]'), { t: '          المحترمين', b: true, s: 12 }], { after: 40 }),
       P([{ t: 'عناية: ', c: MUTED }, ph('[اسم المسؤول ومنصبه]')], { after: 140 }),
       P('السلام عليكم ورحمة الله وبركاته، وبعد،', { after: 120 }),
-      new Paragraph({ bidirectional: true, spacing: { after: 140 }, shading: { type: ShadingType.CLEAR, color: 'auto', fill: ICE },
+      new Paragraph({ bidirectional: true, spacing: { after: 140 },
         border: { right: { style: BorderStyle.SINGLE, size: 24, color: CYAN, space: 6 } },
         children: runs([{ t: 'الموضوع: ', b: true, c: NAVY }, { t: 'عرض سعر لنقل حمولات من نيوم إلى حائل', b: true, c: CYAN }], { s: 11 }) }),
       P(['إشارة إلى طلبكم بتاريخ ', ph('__ / __ / 2026م'), ' بشأن نقل حمولاتكم من نيوم إلى حائل، يسرّ مؤسسة هوى نجد للنقليات أن تقدم لكم عرض السعر التالي، آملين أن ينال رضاكم:'],
