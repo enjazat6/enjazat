@@ -64,7 +64,11 @@ function heading(t) {
 
 // ===== header: logo (right) + document title (left)
 const logo = fs.readFileSync(require('path').join(__dirname, '../brand/logo-horizontal.png'));
-const stamp = fs.readFileSync(require('path').join(__dirname, '../brand/stamp-rotated-30.png'));
+const stamp = fs.readFileSync(require('path').join(__dirname, '../brand/stamp-original.png'));
+// Stamp tilt changes on every quotation (15°–40° either way) so no two letters look copy-pasted;
+// set STAMP_ANGLE to force a value.
+const STAMP_ANGLE = process.env.STAMP_ANGLE !== undefined ? Number(process.env.STAMP_ANGLE)
+  : Math.round((15 + Math.random() * 25) * (Math.random() < 0.5 ? -1 : 1));
 const header = new Header({ children: [
   table([5200, W - 5200], [new TableRow({ children: [
     cell(new Paragraph({ bidirectional: true, alignment: AlignmentType.START, children: [
@@ -126,7 +130,7 @@ const sign = table([5600, W - 5600], [new TableRow({ children: [
   ], 5600, { borders: noBorders, v: VerticalAlign.TOP }),
   cell([
     new Paragraph({ bidirectional: true, alignment: AlignmentType.CENTER, spacing: { before: 0, after: 0 }, children: [
-      new ImageRun({ type: 'png', data: stamp, transformation: { width: 150, height: 150 } }) ] }),
+      new ImageRun({ type: 'png', data: stamp, transformation: { width: 128, height: 128, rotation: STAMP_ANGLE } }) ] }),
   ], W - 5600, { borders: noBorders, v: VerticalAlign.TOP }),
 ] })], { borders: noBorders });
 
@@ -179,4 +183,4 @@ const doc = new Document({
   }],
 });
 
-Packer.toBuffer(doc).then(b => { fs.writeFileSync(process.argv[2], b); console.log('ok'); });
+Packer.toBuffer(doc).then(b => { fs.writeFileSync(process.argv[2], b); console.log('ok, stamp angle', STAMP_ANGLE); });
