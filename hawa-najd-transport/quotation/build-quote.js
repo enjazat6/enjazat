@@ -16,6 +16,8 @@ const FROM = process.argv[3], TO = process.argv[4];
 const ROUTE = FROM && TO ? `من ${FROM} إلى ${TO}` : 'من [مدينة التحميل] إلى [مدينة التنزيل]';
 // QUOTE_TYPE=rental: monthly truck hire with driver; the two cities are then the work sites.
 const RENTAL = process.env.QUOTE_TYPE === 'rental';
+// Addressee: CLIENT="..." (and optional CLIENT_ADDR); without CLIENT the name and attention line stay as placeholders.
+const CLIENT = process.env.CLIENT, CLIENT_ADDR = process.env.CLIENT_ADDR;
 
 // Text pieces: strings, or {t, ph:true} for placeholders, or {t, b, c, s}
 function runs(parts, base = {}) {
@@ -25,7 +27,7 @@ function runs(parts, base = {}) {
     const size = (p.s || base.s || 11) * 2;
     const bold = p.b ?? base.b ?? false;
     return new TextRun({
-      text: p.t, rightToLeft: true, bold, boldComplexScript: bold,
+      text: p.t, rightToLeft: !p.ltr, bold, boldComplexScript: bold,
       size, sizeComplexScript: size,
       color: p.c || base.c || INK,
       font: { ascii: FONT, hAnsi: FONT, cs: FONT, eastAsia: FONT },
@@ -189,8 +191,10 @@ const doc = new Document({
     children: [
       meta,
       P([''], { after: 60 }),
-      P([{ t: 'السادة / ', b: true, s: 12 }, ph('[اسم الشركة]'), { t: '          المحترمين', b: true, s: 12 }], { after: 40 }),
-      P([{ t: 'عناية: ', c: MUTED }, ph('[اسم المسؤول ومنصبه]')], { after: 140 }),
+      P([{ t: 'السادة / ', b: true, s: 12 }, CLIENT ? { t: CLIENT, b: true, s: 12, ltr: /^[\x00-\x7F]+$/.test(CLIENT) } : ph('[اسم الشركة]'), { t: '          المحترمين', b: true, s: 12 }], { after: 40 }),
+      ...(CLIENT
+        ? (CLIENT_ADDR ? [P([{ t: CLIENT_ADDR, c: MUTED }], { after: 140 })] : [P([''], { after: 100 })])
+        : [P([{ t: 'عناية: ', c: MUTED }, ph('[اسم المسؤول ومنصبه]')], { after: 140 })]),
       P('السلام عليكم ورحمة الله وبركاته، وبعد،', { after: 120 }),
       new Paragraph({ bidirectional: true, spacing: { after: 140 },
         border: { right: { style: BorderStyle.SINGLE, size: 24, color: CYAN, space: 6 } },
