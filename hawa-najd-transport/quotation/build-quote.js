@@ -74,7 +74,7 @@ const logo = fs.readFileSync(path.join(__dirname, '../brand/logo-horizontal.png'
 const signature = fs.existsSync(path.join(__dirname, '../brand/signature.png')) ? fs.readFileSync(path.join(__dirname, '../brand/signature.png')) : null;
 // Signature placement (EMU, 914400 = 1 inch) inside the 5600-twip signature cell, measured from its left edge.
 // It moves a little on every letter; SIG_DX / SIG_DY (cm, + = left / down) nudge it on purpose.
-const EMU_CM = 360000, SIG_W = 125, SIG_H = Math.round(125 * 418 / 658);
+const EMU_CM = 360000, SIG_W = 125, SIG_H = Math.round(125 * 389 / 623);
 const rnd = (a, b) => a + Math.random() * (b - a);
 const SIG_X = Math.round((5.2 - SIG_W * 2.54 / 96 - 0.6 - Number(process.env.SIG_DX ?? rnd(-0.3, 0.8))) * EMU_CM);
 const SIG_Y = Math.round((0.35 + Number(process.env.SIG_DY ?? rnd(-0.25, 0.15))) * EMU_CM);
