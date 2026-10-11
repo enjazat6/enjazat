@@ -191,7 +191,7 @@ const doc = new Document({
     children: [
       meta,
       P([''], { after: 60 }),
-      P([{ t: 'السادة / ', b: true, s: 12 }, CLIENT ? { t: CLIENT, b: true, s: 12, ltr: /^[\x00-\x7F]+$/.test(CLIENT) } : ph('[اسم الشركة]'), { t: '          المحترمين', b: true, s: 12 }], { after: 40 }),
+      P([{ t: 'السادة / ', b: true, s: 12 }, CLIENT ? { t: CLIENT + '\u200E', b: true, s: 12, ltr: /^[\x00-\x7F]+$/.test(CLIENT) } : ph('[اسم الشركة]'), { t: '          المحترمين', b: true, s: 12 }], { after: 40 }),
       ...(CLIENT
         ? (CLIENT_ADDR ? [P([{ t: CLIENT_ADDR, c: MUTED }], { after: 140 })] : [P([''], { after: 100 })])
         : [P([{ t: 'عناية: ', c: MUTED }, ph('[اسم المسؤول ومنصبه]')], { after: 140 })]),
