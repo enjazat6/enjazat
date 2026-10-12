@@ -129,10 +129,15 @@ const meta = table([2900, 4106, 2900], [new TableRow({ children: [
 
 // ===== price table: one row per truck type, priced per trip (no trip count, VAT excluded)
 // Trucks come as extra args "النوع:السعر", e.g. لوبد:6000 "تريلا سطحة:5500"; none = two placeholder rows.
-const TRUCKS = process.argv.slice(5).map(a => { const [type, price] = a.split(':'); return { type, price: Number(price) }; });
+// Rental rows may carry a third field, the round-trip transport price: "كرين 50 طن:30000:7000".
+// A trailing "+" ("مان لفت 16 م:15000:7000+") merges that transport cell with the next row (both move together).
+const TRUCKS = process.argv.slice(5).map(a => {
+  const [type, price, tr] = a.split(':');
+  return { type, price: Number(price), transport: tr ? Number(tr.replace('+', '')) : undefined, mergeNext: !!tr && tr.endsWith('+') };
+});
 const trucks = TRUCKS.length ? TRUCKS : Array.from({ length: RENTAL ? 4 : 2 }, () => ({}));
 const money = n => n.toLocaleString('en-US');
-const cw = [560, 2300, 4846, 2200];
+const cw = RENTAL ? [560, 2100, 3066, 2000, 2180] : [560, 2300, 4846, 2200];
 const th = (t, w) => cell(P([{ t, b: true, c: 'FFFFFF', s: 9.5 }], { after: 0, align: AlignmentType.CENTER }), w, { fill: NAVY });
 const td = (parts, w, o = {}) => cell(P(parts, { after: 0, s: 10.5, align: o.align || AlignmentType.CENTER, line: 280, b: o.b }), w, o);
 const siteA = (b, c) => city(FROM, '[موقع العمل]', b, c), siteB = (b, c) => city(TO, '[موقع العمل]', b, c);
@@ -143,12 +148,17 @@ const routeCell = cell([
     { after: 0, s: 10.5, line: 280, align: AlignmentType.CENTER }),
 ], cw[2], { rowSpan: trucks.length });
 const priceRows = [
-  new TableRow({ tableHeader: true, children: ['م', RENTAL ? 'المعدات / الشاحنات' : 'نوع الشاحنة', 'البيان', RENTAL ? 'الإيجار الشهري (ريال)' : 'سعر الرحلة (ريال)'].map((t, i) => th(t, cw[i])) }),
+  new TableRow({ tableHeader: true, children: ['م', RENTAL ? 'المعدات / الشاحنات' : 'نوع الشاحنة', 'البيان', RENTAL ? 'الإيجار الشهري (ريال)' : 'سعر الرحلة (ريال)', ...(RENTAL ? ['سعر النقل ذهاباً وإياباً (ريال)'] : [])].map((t, i) => th(t, cw[i])) }),
   ...trucks.map((tr, i) => new TableRow({ children: [
     td(String(i + 1), cw[0]),
     td([tr.type ? { t: tr.type, b: true } : ph(RENTAL ? '[المعدة / الشاحنة]' : '[نوع الشاحنة]')], cw[1]),
     ...(i === 0 ? [routeCell] : []),
     td([tr.price ? { t: money(tr.price), b: true, c: NAVY } : ph('[ ]')], cw[3], { fill: ICE }),
+    // Transport price column (rental only); a merged cell is written once, the row below it has no cell of its own.
+    ...(RENTAL && !(i > 0 && trucks[i - 1].mergeNext) ? [cell([
+      P([tr.transport ? { t: money(tr.transport), b: true, c: NAVY } : ph('[ ]')], { after: 0, s: 10.5, align: AlignmentType.CENTER, line: 280 }),
+      ...(tr.mergeNext ? [P([{ t: 'للمعدتين معاً', c: MUTED, s: 8.5 }], { after: 0, align: AlignmentType.CENTER, line: 240 })] : []),
+    ], cw[4], { fill: ICE, rowSpan: tr.mergeNext ? 2 : undefined })] : []),
   ] })),
 ];
 
@@ -207,7 +217,7 @@ const doc = new Document({
         { after: 160, line: 320, align: AlignmentType.BOTH }),
 
       table(cw, priceRows),
-      P([{ t: RENTAL ? 'الأسعار المذكورة لكل معدة شهرياً.' : 'الأسعار المذكورة لكل رحلة.', c: MUTED, s: 9.5 }], { before: 80, after: 60 }),
+      P([{ t: RENTAL ? 'الإيجار المذكور لكل معدة شهرياً.' : 'الأسعار المذكورة لكل رحلة.', c: MUTED, s: 9.5 }], { before: 80, after: 60 }),
 
       heading('نطاق الخدمة'),
       ...(RENTAL ? [
@@ -222,7 +232,7 @@ const doc = new Document({
       num('الأسعار بالريال السعودي، ولا تشمل ضريبة القيمة المضافة (15%).'),
       ...(RENTAL ? [
         num('الأسعار شاملة الديزل.'),
-        num('لا تشمل الأسعار تكاليف نقل المعدات إلى مواقعها.'),
+        num('يشمل الجدول سعر نقل المعدات إلى مواقعها ذهاباً وإياباً.'),
         num('يتولى العميل استخراج تصاريح دخول المعدات والسائقين إلى مواقع العمل في حال تطلّب الأمر ذلك.'),
         num('شروط الدفع: شهرياً مقدماً.'),
       ] : [
