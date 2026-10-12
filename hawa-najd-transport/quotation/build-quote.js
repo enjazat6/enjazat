@@ -148,11 +148,15 @@ const meta = table([2900, 4106, 2900], [new TableRow({ children: [
 // A trailing "+" ("مان لفت 16 م:15000:7000+") merges that transport cell with the next row (both move together).
 const TRUCKS = process.argv.slice(5).map(a => {
   const [type, price, tr] = a.split(':');
+  // In a transport quotation the third field is the number of trips instead: "Lowbed:7000:370".
+  if (!RENTAL) return { type, price: Number(price), trips: tr ? Number(tr) : undefined };
   return { type, price: Number(price), transport: tr ? Number(tr.replace('+', '')) : undefined, mergeNext: !!tr && tr.endsWith('+') };
 });
+// Trip counts given: add trips and line-total columns plus subtotal / VAT / grand total rows.
+const TRIPS = !RENTAL && TRUCKS.some(x => x.trips);
 const trucks = TRUCKS.length ? TRUCKS : Array.from({ length: RENTAL ? 4 : 2 }, () => ({}));
 const money = n => n.toLocaleString('en-US');
-const cw = RENTAL ? [560, 2100, 3066, 2000, 2180] : [560, 2300, 4846, 2200];
+const cw = RENTAL ? [560, 2100, 3066, 2000, 2180] : TRIPS ? [560, 2000, 2846, 1400, 1300, 1800] : [560, 2300, 4846, 2200];
 const th = (t, w) => cell(P([{ t, b: true, c: 'FFFFFF', s: 9.5 }], { after: 0, align: AlignmentType.CENTER }), w, { fill: NAVY });
 const td = (parts, w, o = {}) => cell(P(parts, { after: 0, s: 10.5, align: o.align || AlignmentType.CENTER, line: 280, b: o.b }), w, o);
 const PH_SITE = L('[موقع العمل]', '[Work Site]');
@@ -167,8 +171,8 @@ const routeCell = cell([
 ], cw[2], { rowSpan: trucks.length });
 const priceRows = [
   new TableRow({ tableHeader: true, children: (EN
-    ? ['No.', RENTAL ? 'Equipment / Trucks' : 'Truck Type', 'Description', RENTAL ? 'Monthly Rental (SAR)' : 'Price per Trip (SAR)', ...(RENTAL ? ['Round-Trip Transport (SAR)'] : [])]
-    : ['م', RENTAL ? 'المعدات / الشاحنات' : 'نوع الشاحنة', 'البيان', RENTAL ? 'الإيجار الشهري (ريال)' : 'سعر الرحلة (ريال)', ...(RENTAL ? ['سعر النقل ذهاباً وإياباً (ريال)'] : [])]
+    ? ['No.', RENTAL ? 'Equipment / Trucks' : 'Truck Type', 'Description', RENTAL ? 'Monthly Rental (SAR)' : 'Price per Trip (SAR)', ...(RENTAL ? ['Round-Trip Transport (SAR)'] : []), ...(TRIPS ? ['No. of Trips', 'Total (SAR)'] : [])]
+    : ['م', RENTAL ? 'المعدات / الشاحنات' : 'نوع الشاحنة', 'البيان', RENTAL ? 'الإيجار الشهري (ريال)' : 'سعر الرحلة (ريال)', ...(RENTAL ? ['سعر النقل ذهاباً وإياباً (ريال)'] : []), ...(TRIPS ? ['عدد الرحلات', 'الإجمالي (ريال)'] : [])]
   ).map((t, i) => th(t, cw[i])) }),
   ...trucks.map((tr, i) => new TableRow({ children: [
     td(String(i + 1), cw[0]),
@@ -180,8 +184,26 @@ const priceRows = [
       P([tr.transport ? { t: money(tr.transport), b: true, c: NAVY } : ph('[ ]')], { after: 0, s: 10.5, align: AlignmentType.CENTER, line: 280 }),
       ...(tr.mergeNext ? [P([{ t: L('للمعدتين معاً', 'for both units together'), c: MUTED, s: 8.5 }], { after: 0, align: AlignmentType.CENTER, line: 240 })] : []),
     ], cw[4], { fill: ICE, rowSpan: tr.mergeNext ? 2 : undefined })] : []),
+    ...(TRIPS ? [
+      td([tr.trips ? { t: money(tr.trips), b: true } : ph('[ ]')], cw[4]),
+      td([tr.trips && tr.price ? { t: money(tr.trips * tr.price), b: true, c: NAVY } : ph('[ ]')], cw[5], { fill: ICE }),
+    ] : []),
   ] })),
 ];
+if (TRIPS) {
+  const sub = trucks.reduce((s, x) => s + (x.trips || 0) * (x.price || 0), 0);
+  const vat = Math.round(sub * 0.15 * 100) / 100;
+  const labelW = cw.slice(0, 5).reduce((a, b) => a + b, 0);
+  const totalRow = (lbl, val, strong) => new TableRow({ children: [
+    cell(P([{ t: lbl, b: true, c: strong ? 'FFFFFF' : NAVY, s: 10 }], { after: 0, align: AlignmentType.END }), labelW, { span: 5, fill: strong ? NAVY : ICE }),
+    cell(P([{ t: money(val), b: true, c: strong ? NAVY : INK, s: 10.5 }], { after: 0, align: AlignmentType.CENTER }), cw[5], { fill: strong ? 'CFFAFE' : undefined }),
+  ] });
+  priceRows.push(
+    totalRow(L('المجموع قبل الضريبة', 'Subtotal (excl. VAT)'), sub),
+    totalRow(L('ضريبة القيمة المضافة 15%', 'VAT 15%'), vat),
+    totalRow(L('الإجمالي شاملاً الضريبة', 'Grand Total (incl. VAT)'), sub + vat, true),
+  );
+}
 
 // ===== signature block
 const sign = table([5600, W - 5600], [new TableRow({ children: [
