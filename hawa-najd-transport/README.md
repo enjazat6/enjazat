@@ -73,7 +73,8 @@
 
 ## اللغة الإنجليزية (بطلب العميل Lida)
 - طلبت الشركة أن تكون خطاباتها **بالكامل بالإنجليزية**. العروض الإنجليزية في `quotation/en/` (الملفان المعتمدان للإرسال)، والنسخ العربية السابقة محفوظة في `quotation/` للمرجع.
-- التوليد: `QUOTE_LANG=en` مع باقي المتغيرات، مثل: `QUOTE_LANG=en CLIENT="Lida Construction Facility Co., Ltd." CLIENT_ADDR="Riyadh, Saudi Arabia" QUOTE_NO=001 node build-quote.js out.docx NEOM Hail Lowbed:7000 "Flatbed Trailer:6000"`
+- أسماء الشاحنات بالإنجليزية: لوبد = **Lowbed**، تريلا جوانب = **Side Wall Trailer** (وتُعرف أيضاً Fence / Stake Semi-Trailer)، تريلا سطحة = Flatbed Trailer.
+- التوليد: `QUOTE_LANG=en` مع باقي المتغيرات، مثل: `QUOTE_LANG=en CLIENT="Lida Construction Facility Co., Ltd." CLIENT_ADDR="Riyadh, Saudi Arabia" QUOTE_NO=001 node build-quote.js out.docx NEOM Hail Lowbed:7000 "Side Wall Trailer:6000"`
 - قوالب إنجليزية عامة: `quotation/en/Template-Transport-Quotation-EN.docx` و`quotation/en/Template-Equipment-Rental-Quotation-EN.docx`
 - التخطيط من اليسار إلى اليمين بخط Arial (المتوفر في ويندوز وماك)، والختم يبقى بنصه العربي.
 - الصياغة الإنجليزية للاسم: **Hawa Najd Transport Est.** وللمدير: **General Manager / Faisal Al-Subaie** (ترجمة معتمدة مبدئياً، تُعدَّل إن كانت للمؤسسة صيغة رسمية بالإنجليزية).
@@ -109,7 +110,7 @@
 ## سجل العروض
 | الرقم | التاريخ | العميل | النوع |
 |---|---|---|---|
-| HN-Q-2026-001 | 11/10/2026 | Lida Construction Facility Co., Ltd. | نقل نيوم ← حائل: لوبد 7,000 / تريلا سطحة 6,000 للرحلة. الدفع: 50% من قيمة العقد مقدماً والباقي على دفعات أثناء العمل. النسخة المعتمدة للعميل إنجليزية |
+| HN-Q-2026-001 | 11/10/2026 | Lida Construction Facility Co., Ltd. | نقل نيوم ← حائل: لوبد 7,000 / تريلا جوانب 6,000 للرحلة. الدفع: 50% من قيمة العقد مقدماً والباقي على دفعات أثناء العمل. النسخة المعتمدة للعميل إنجليزية |
 | HN-Q-2026-002 | 11/10/2026 | Lida Construction Facility Co., Ltd. | (إنجليزي) تأجير معدات شهري مع السائق في نيوم وحائل: إيجار شهري: كرين 50 طن 30,000 / كرين 70 طن 33,000 / مان لفت 16 م 15,000 / رافعة شوكية 5 طن 14,000. نقل ذهاباً وإياباً: 7,000 / 8,000 / 7,000 للمان لفت والرافعة معاً (غير شامل الضريبة) |
 
 مواصفات القالب المعتمدة: خط Noto Naskh Arabic، صفحة A4 واحدة، الترويسة «عرض سعر» مع الشعار، تذييل مضغوط من سطرين، المصطلح «التنزيل» لا «التفريغ»، والتوقيع «المدير العام / فيصل السبيعي» والختم بجانبه بميل مختلف في كل عرض.
